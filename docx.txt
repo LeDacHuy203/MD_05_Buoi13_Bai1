@@ -1,0 +1,12 @@
+1. Vì sao localhost:9090 thất bại?
+- Mỗi container có Network Namespace riêng biệt.
+- localhost hoặc 127.0.0.1 luôn trỏ về chính container đang chạy.
+- Grafana chạy trong container Grafana, chỉ lắng nghe port 3000.
+- Không có dịch vụ nào chạy ở port 9090 bên trong container Grafana → Connection refused.
+Lưu ý: Trình duyệt truy cập được localhost:9090 trên máy host nhờ Port Mapping 9090:9090. Nhưng Grafana gọi Data Source từ bên trong container nên không sử dụng localhost của máy host.
+2. Vì sao prometheus:9090 hoạt động?
+- Docker Compose tự tạo Bridge Network chung cho các service.
+- Docker cung cấp Embedded DNS (127.0.0.11).
+- Tên service (prometheus) được dùng làm hostname nội bộ.
+- Docker DNS tự phân giải prometheus thành IP nội bộ của container Prometheus.
+- Grafana giao tiếp trực tiếp với Prometheus qua mạng nội bộ
